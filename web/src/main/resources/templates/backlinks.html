@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Páginas conhecidas com ligação para um URL -->
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ligações')}"></head>
+<body>
+<header th:replace="~{fragments :: header(${query})}"></header>
+<main class="content">
+    <p th:if="${query != null}">
+        <a th:href="@{/search(q=${query}, page=${page})}">« Voltar aos resultados</a>
+    </p>
+
+    <h2>Páginas com ligação para</h2>
+    <p class="result-url target-url" th:text="${url}">URL</p>
+
+    <p th:if="${error}" class="notice error" th:text="${error}"></p>
+
+    <th:block th:if="${links != null}">
+        <p th:if="${links.isEmpty()}" class="notice">Não se conhece nenhuma página com ligação para este URL.</p>
+        <th:block th:unless="${links.isEmpty()}">
+            <p class="summary" th:text="${links.size() == 1 ? '1 página' : links.size() + ' páginas'}"></p>
+            <ul class="links">
+                <li th:each="link : ${links}">
+                    <a th:href="${link}" th:text="${link}" rel="noopener noreferrer">URL</a>
+                </li>
+            </ul>
+        </th:block>
+    </th:block>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

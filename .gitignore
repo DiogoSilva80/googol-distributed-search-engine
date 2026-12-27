@@ -1,0 +1,7 @@
+# Runtime state (indexes, queue, gateway)
+data/
+
+# IDE files
+.idea/
+.vscode/
+*.iml

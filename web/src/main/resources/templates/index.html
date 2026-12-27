@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Página inicial: pesquisar, pedir a indexação de um URL e consultar as ligações para uma página -->
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pesquisa')}"></head>
+<body>
+<nav class="nav nav-home"><a th:href="@{/stats}">Estatísticas</a></nav>
+<main class="home">
+    <h1 class="logo">Googol</h1>
+
+    <form th:action="@{/search}" method="get" class="search-form search-home">
+        <input type="search" name="q" placeholder="Pesquisar no Googol" aria-label="Termos de pesquisa" required autofocus>
+        <button type="submit">Pesquisar</button>
+    </form>
+
+    <!-- Resultado do último pedido de indexação (atributos flash, depois do redirect) -->
+    <p th:if="${message}" class="notice ok" th:text="${message}"></p>
+    <p th:if="${error}" class="notice error" th:text="${error}"></p>
+
+    <section class="panel">
+        <h2>Indexar um URL</h2>
+        <p class="hint">O URL entra no início da fila e é visitado assim que possível; as ligações que contém são indexadas a seguir.</p>
+        <form th:action="@{/index}" method="post" class="inline-form">
+            <input type="url" name="url" th:value="${indexedUrl}" placeholder="https://..." aria-label="URL a indexar" required>
+            <button type="submit">Indexar</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Páginas com ligação para um URL</h2>
+        <form th:action="@{/backlinks}" method="get" class="inline-form">
+            <input type="url" name="url" placeholder="https://..." aria-label="URL" required>
+            <button type="submit">Consultar</button>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

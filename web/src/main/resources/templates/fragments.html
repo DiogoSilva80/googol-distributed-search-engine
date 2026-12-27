@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+    Fragmentos partilhados pelas páginas (th:replace="~{fragments :: nome}"):
+    head (título e CSS), header (logótipo, caixa de pesquisa e ligação para as estatísticas) e footer.
+    Todo o texto vindo do servidor é escrito com th:text, que escapa o HTML (sem XSS).
+-->
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Googol'">Googol</title>
+    <link rel="stylesheet" th:href="@{/css/googol.css}">
+</head>
+
+<body>
+
+<!-- Cabeçalho das páginas interiores: logótipo e caixa de pesquisa (com a pesquisa atual, se houver) -->
+<header th:fragment="header(query)" class="topbar">
+    <a th:href="@{/}" class="logo logo-small">Googol</a>
+    <form th:action="@{/search}" method="get" class="search-form">
+        <input type="search" name="q" th:value="${query}" placeholder="Pesquisar no Googol" aria-label="Termos de pesquisa" required>
+        <button type="submit">Pesquisar</button>
+    </form>
+    <nav class="nav"><a th:href="@{/stats}">Estatísticas</a></nav>
+</header>
+
+<footer th:fragment="footer" class="footer">
+    Googol · Sistemas Distribuídos 2026/27
+</footer>
+
+</body>
+</html>

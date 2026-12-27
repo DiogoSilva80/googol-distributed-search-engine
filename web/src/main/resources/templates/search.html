@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- Resultados da pesquisa: 10 por página, ordenados pelo número de ligações recebidas, e análise por IA
+     (o texto da análise chega depois, por AJAX: ver static/js/analysis.js) -->
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${query})}"></head>
+<body>
+<header th:replace="~{fragments :: header(${query})}"></header>
+<main class="content">
+
+    <p th:if="${error}" class="notice error" th:text="${error}"></p>
+
+    <th:block th:if="${results != null}">
+        <!-- Sem resultados: primeira página vazia ou página seguinte a uma página cheia -->
+        <th:block th:if="${results.isEmpty()}">
+            <p th:if="${page == 1}" class="notice">Nenhuma página contém todos os termos pesquisados.</p>
+            <p th:if="${page > 1}" class="notice">Não há mais resultados.</p>
+        </th:block>
+
+        <th:block th:unless="${results.isEmpty()}">
+            <p class="summary"
+               th:text="|Resultados ${first} a ${first + results.size() - 1} (página ${page})|"></p>
+
+            <section id="ai" class="ai-panel" th:data-query="${query}" th:data-page="${page}" aria-live="polite">
+                <h2>Análise por IA</h2>
+                <p th:if="${authMessage}" class="notice ok" th:text="${authMessage}"></p>
+                <p th:if="${authError}" class="notice error" th:text="${authError}"></p>
+                <p id="ai-text" class="ai-text">A gerar a análise da pesquisa...</p>
+                <p id="ai-source" class="ai-source"></p>
+                <div class="ai-account">
+                    <th:block th:if="${openRouterLoggedIn}">
+                        <span>Sessão iniciada no OpenRouter.</span>
+                        <form th:action="@{/auth/openrouter/logout}" method="post" class="link-form">
+                            <input type="hidden" name="returnTo" th:value="${returnTo}">
+                            <button type="submit" class="link-button">Terminar sessão</button>
+                        </form>
+                    </th:block>
+                    <th:block th:unless="${openRouterLoggedIn}">
+                        <a th:href="@{/auth/openrouter/login(returnTo=${returnTo})}">Iniciar sessão no OpenRouter</a>
+                        <span>para usar a IA principal com a sua conta (gratuita).</span>
+                    </th:block>
+                </div>
+            </section>
+            <ol class="results" th:start="${first}">
+                <li th:each="r : ${results}" class="result">
+                    <a th:href="${r.url}" class="result-title" rel="noopener noreferrer"
+                       th:text="${#strings.isEmpty(r.title) ? '(sem título)' : r.title}">Título</a>
+                    <div class="result-url" th:text="${r.url}">URL</div>
+                    <p class="result-snippet" th:if="${!#strings.isEmpty(r.snippet)}" th:text="${r.snippet}">Citação</p>
+                    <div class="result-meta">
+                        <span th:text="${r.inboundLinks == 1 ? '1 ligação recebida' : r.inboundLinks + ' ligações recebidas'}"></span>
+                        ·
+                        <a th:href="@{/backlinks(url=${r.url}, q=${query}, page=${page})}">Páginas com ligação para esta</a>
+                    </div>
+                </li>
+            </ol>
+        </th:block>
+
+        <!-- GitHub: indexar URLs de ficheiros que contenham os termos desta pesquisa (POST + redirect) -->
+        <section class="gh-panel">
+            <h2>Ficheiros no GitHub</h2>
+            <p th:if="${githubMessage}" class="gh-message" th:text="${githubMessage}"></p>
+            <p th:if="${githubError}" class="notice error" th:text="${githubError}"></p>
+            <ul th:if="${githubFiles}" class="gh-files">
+                <li th:each="f : ${githubFiles}">
+                    <a th:href="${f.url}" rel="noopener noreferrer" th:text="|${f.repository}: ${f.path}|">ficheiro</a>
+                    <span th:class="${f.ok} ? 'gh-result' : 'gh-result gh-failed'" th:text="${f.result}"></span>
+                </li>
+            </ul>
+            <form th:if="${githubConfigured}" th:action="@{/github/index}" method="post" class="gh-form">
+                <input type="hidden" name="q" th:value="${query}">
+                <input type="hidden" name="page" th:value="${page}">
+                <button type="submit">Indexar 5 ficheiros do GitHub com estes termos</button>
+            </form>
+            <p th:unless="${githubConfigured}" class="hint">A integração com o GitHub não está configurada neste servidor.</p>
+            <div th:if="${githubConfigured}" class="ai-account">
+                <th:block th:if="${githubLoggedIn}">
+                    <span>Sessão iniciada no GitHub.</span>
+                    <form th:action="@{/auth/github/logout}" method="post" class="link-form">
+                        <input type="hidden" name="returnTo" th:value="${returnTo}">
+                        <button type="submit" class="link-button">Terminar sessão</button>
+                    </form>
+                </th:block>
+                <span th:unless="${githubLoggedIn}">É pedido o início de sessão no GitHub (OAuth 2.0) antes da primeira pesquisa.</span>
+            </div>
+        </section>
+
+        <nav class="pager" th:if="${page > 1 or hasNext}" aria-label="Páginas de resultados">
+            <a th:if="${page > 1}" th:href="@{/search(q=${query}, page=${page - 1})}">« Anterior</a>
+            <span th:text="|Página ${page}|"></span>
+            <a th:if="${hasNext}" th:href="@{/search(q=${query}, page=${page + 1})}">Seguinte »</a>
+        </nav>
+    </th:block>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:if="${results != null and !results.isEmpty()}" th:src="@{/js/analysis.js}"></script>
+</body>
+</html>

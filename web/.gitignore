@@ -1,0 +1,8 @@
+# Resultado da compilação do Maven
+target/
+# Segredos locais (chaves de API, credenciais OAuth): nunca no repositório
+chaves.properties
+# Nome antigo do mesmo ficheiro (cópias locais que ainda não foram renomeadas)
+segredos.properties
+# Certificado do HTTPS (chave privada): criado em cada máquina com o keytool
+*.p12

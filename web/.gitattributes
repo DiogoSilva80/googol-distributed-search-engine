@@ -1,0 +1,3 @@
+# Finais de linha fixos para os scripts do Maven wrapper (o mvnw tem de ter LF para correr em Linux/macOS)
+mvnw text eol=lf
+*.cmd text eol=crlf

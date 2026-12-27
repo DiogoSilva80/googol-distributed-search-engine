@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+    Estatísticas em tempo real. A página não tem dados nem se recarrega: o stats.js abre um WebSocket
+    para /ws/stats e o servidor envia as estatísticas sempre que mudam (sem meta-refresh nem polling).
+-->
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Estatísticas')}"></head>
+<body>
+<header th:replace="~{fragments :: header(null)}"></header>
+<main class="content">
+    <h1 class="page-title">Estatísticas</h1>
+    <p id="status" class="notice">A ligar ao servidor...</p>
+
+    <section class="stats-section">
+        <h2>10 pesquisas mais comuns</h2>
+        <ol id="top-searches" class="top-searches"></ol>
+        <p id="top-empty" class="hint" hidden>Ainda não houve pesquisas.</p>
+    </section>
+
+    <section class="stats-section">
+        <h2>Barrels ativos</h2>
+        <div class="table-wrap">
+            <table class="barrels">
+                <thead>
+                <tr>
+                    <th>Barrel</th>
+                    <th class="num">Páginas</th>
+                    <th class="num">Palavras</th>
+                    <th class="num">Pesquisas</th>
+                    <th class="num">Tempo médio de resposta<br><span class="unit">(décimas de segundo)</span></th>
+                </tr>
+                </thead>
+                <tbody id="barrels"></tbody>
+            </table>
+        </div>
+        <p id="barrels-empty" class="hint" hidden>Nenhum Barrel ativo.</p>
+        <p class="hint">O tempo médio é medido pela Gateway, por Barrel, nas pesquisas que lhe enviou.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/js/stats.js}"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Servidor web do Googol (meta 2): Spring Boot + Thymeleaf (MVC) + WebSockets.
+    É um cliente RMI da Gateway da meta 1. As fontes da meta 1 (../src) são compiladas junto com
+    as deste módulo, para que as interfaces remotas e as classes serializáveis (GatewayInterface,
+    Stats, SearchResult, ...) sejam exatamente as mesmas dos outros processos.
+    Compilar e arrancar (na pasta web): mvnw spring-boot:run   (Windows: mvnw.cmd spring-boot:run)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>googol</groupId>
+    <artifactId>googol-web</artifactId>
+    <version>2.0</version>
+    <name>googol-web</name>
+    <description>Servidor web do Googol (Sistemas Distribuídos 2026/27, meta 2)</description>
+
+    <properties>
+        <!-- Igual à meta 1 (javac com release 17) -->
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <!-- Spring MVC com o Tomcat embutido (servidor HTTP) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <!-- Templates HTML (as Views do MVC) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+        <!-- WebSockets (jakarta.websocket, @ServerEndpoint, como nas aulas) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        <!-- Só é preciso para compilar as fontes da meta 1 (o Downloader usa o jsoup); mesma versão de ../lib -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.23.2</version>
+        </dependency>
+        <!-- Testes (JUnit 5), corridos com "mvnw test"; não entram no JAR -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Junta ../src (meta 1) às fontes deste módulo -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>fontes-meta1</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>../src</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Empacota um JAR executável e permite "mvnw spring-boot:run" -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

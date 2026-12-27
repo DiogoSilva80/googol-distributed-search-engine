@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!--
+    Página de erro: o Spring Boot usa esta template para qualquer erro HTTP (404, 400, 500, ...)
+    e passa o código em "status". Nunca mostra detalhes técnicos (stack traces, exceções).
+-->
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Erro')}"></head>
+<body>
+<header th:replace="~{fragments :: header(null)}"></header>
+<main class="content">
+    <th:block th:switch="${status}">
+        <h2 th:case="404">Página não encontrada</h2>
+        <h2 th:case="400">Pedido inválido</h2>
+        <h2 th:case="405">Pedido inválido</h2>
+        <h2 th:case="*">Ocorreu um erro inesperado</h2>
+    </th:block>
+    <p class="notice error" th:if="${status == 404}">O endereço pedido não existe neste servidor.</p>
+    <p class="notice error" th:unless="${status == 404}">O pedido não foi concluído. Tente de novo dentro de alguns segundos.</p>
+    <p><a th:href="@{/}">Voltar à página inicial</a></p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
